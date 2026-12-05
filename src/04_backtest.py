@@ -81,6 +81,20 @@ scored = score(common_rows(fc))
 del fc
 gc.collect()
 log(f"scored: {len(scored):,} rows")
+
+# The forecasts table is large (millions of rows): convert in chunks to keep each Spark Connect request small.
+# Written before the summaries, which then need only a few columns: with seven countries (Nigeria, 2026-12-05) the
+# run ran out of memory in the population loop below while all ~45 columns were alive. Results are unchanged.
+chunk = 250_000
+for i, start in enumerate(range(0, len(scored), chunk)):
+    part = spark.createDataFrame(to_rows(scored.iloc[start:start + chunk], BACKTEST_FORECASTS), BACKTEST_FORECASTS)
+    part.write.mode("overwrite" if i == 0 else "append").option("overwriteSchema", "true") \
+        .saveAsTable(f"{gold}.backtest_forecasts")
+    del part
+log("backtest_forecasts written")
+scored = scored[["model", "split", "country", "step", "series_id", "origin", "in80", "in95", "pinball", "abs_err",
+                 "spike_prob", "is_spike", "spike_now", "eligible_at_origin", "months_reported_12"]].copy()
+gc.collect()
 # Two populations: all scored cases (model choice) and the series eligible for publication at the origin
 # (the track record shown next to a published forecast).
 # One population at a time (a filtered copy each), so at most one copy of `scored` is alive besides it.
@@ -109,12 +123,6 @@ def write(df: pd.DataFrame, ddl: str, table: str) -> None:
         .saveAsTable(f"{gold}.{table}")
 
 
-# The forecasts table is large (millions of rows): convert in chunks to keep each Spark Connect request small.
-chunk = 250_000
-for i, start in enumerate(range(0, len(scored), chunk)):
-    part = spark.createDataFrame(to_rows(scored.iloc[start:start + chunk], BACKTEST_FORECASTS), BACKTEST_FORECASTS)
-    part.write.mode("overwrite" if i == 0 else "append").option("overwriteSchema", "true") \
-        .saveAsTable(f"{gold}.backtest_forecasts")
 write(metrics, BACKTEST_METRICS, "backtest_metrics")
 write(metrics_country, BACKTEST_METRICS_COUNTRY, "backtest_metrics_country")
 write(spike_cal, SPIKE_CALIBRATION, "spike_calibration")
