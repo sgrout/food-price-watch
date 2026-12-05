@@ -647,6 +647,16 @@ Owner's go after two probes (the first, 2026-11-20, advised against it as too th
   (`publication.start_offset`, `stop_paging`) and waits 10 s between requests. A country's first fetch can take a
   few runs; run it alone with `--params countries=<slug>`.
 
+### Phase 6c, continued: Nigeria probed, backtested and dropped (2026-12-05)
+Owner's go for a try, then dropped after the backtests; all Nigeria data was deleted from the workspace (bronze files
+and rows included). What we learned, so nobody repeats it without these numbers:
+- **Coverage:** WFP stopped every market outside Borno and Yobe in 2023-01; 76 eligible series in 9 north-eastern
+  markets (4 in Maiduguri), only `aggregate` values in 2024-2025, NGN prices +169 % year on year in 2024.
+- **Backtest (`lgbm_fresh2`, holdout 2023+):** 80 % range held 67 % next month and in 3 months (below the 70 % floor),
+  typical error 18 / 23 % (Mali 8 / 11 %). Basket (sorghum, white beans, vegetable oil): 61 / 52 %, error 21 / 32 %.
+- **Kept:** the backtest notebook writes `backtest_forecasts` before the summaries (the seven-country run ran out of
+  memory after scoring 5.7 M rows); results unchanged.
+
 ### How to run
 
 ```bash
