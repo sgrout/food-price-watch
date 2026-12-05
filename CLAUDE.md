@@ -96,6 +96,8 @@ This file is the brief for coding agents. Read it fully before the first change,
     since 2026-11-20 (site ready the same day); basket imported rice + niebe (owner confirmed). Côte d'Ivoire (owner's go 2026-11-25): forecast and trained
     (champions v6 / v4, 20 eligible series in 5 markets), public since
     2026-11-27 with a fixed country note (few markets); basket denikassia rice + niebe (owner confirmed).
+    Nigeria (2026-12-05): probed, backtested (holdout 80 % range 67 %, typical error 18 %, north-east only) and
+    dropped by the owner; its data was deleted from the workspace. Details in README.
     HDX throttles the activity stream (HTTP 202, empty body): a new country's first activity fetch may need a few
     runs (`--params countries=<slug>`); never retry in a loop.
   - **Fresher data (phase 7, fixed 2026-10-29 before the run):** candidate `lgbm_fresh` starts each case from the
